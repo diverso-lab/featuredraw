@@ -5,3 +5,6 @@ Dockerfile
 docker-compose.yml
 index.html
 *.pdf
+out
+Dockerfile.dev
+docker-compose.dev.yml
