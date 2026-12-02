@@ -770,8 +770,8 @@ function ConstraintsCard({
   nodes, constraints, orphanNames,
   addConstraint, updateConstraint, deleteConstraint,
 }: {
-  nodes: ReturnType<typeof useFM>["nodes"];
-  constraints: ReturnType<typeof useFM>["constraints"];
+  nodes: ReturnType<typeof useFM.getState>["nodes"];
+  constraints: ReturnType<typeof useFM.getState>["constraints"];
   orphanNames: string[];
   addConstraint: (expr: string) => void;
   updateConstraint: (id: string, expr: string) => void;
