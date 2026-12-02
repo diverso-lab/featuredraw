@@ -1,7 +1,10 @@
+# Development: next dev with hot reload on http://localhost:3000
 services:
   web:
-    build: .
-    container_name: featuredraw
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: featuredraw-dev
     ports:
       - "3000:3000"
     volumes:

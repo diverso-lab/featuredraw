@@ -1,0 +1,10 @@
+# Production: static export served by nginx on port 3000, the port the lab's
+# reverse proxy forwards to. For development with hot reload:
+#   docker compose -f docker-compose.dev.yml up --build
+services:
+  web:
+    build: .
+    container_name: featuredraw
+    ports:
+      - "3000:80"
+    restart: always

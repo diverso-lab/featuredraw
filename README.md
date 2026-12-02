@@ -3,19 +3,27 @@
 Web app for drawing **Feature Models** with drag & drop and importing / exporting **UVL** (Universal Variability Language).
 
 ## Stack
-- Next.js 15 (App Router) + React 19 + TypeScript
+- Next.js 14 (App Router, static export) + React 18 + TypeScript
 - React Flow (`@xyflow/react`) for the visual editor
 - Zustand for state management
 - Tailwind CSS
-- Docker + docker-compose (hot reload)
+- Docker + docker-compose (nginx in production, hot reload in development)
 
 ## Getting started
 
+Development, with hot reload:
+
 ```bash
-docker compose up --build
+docker compose -f docker-compose.dev.yml up --build
 ```
 
 Open http://localhost:3000
+
+Production builds a static export and serves it with nginx, also on port 3000:
+
+```bash
+docker compose up -d --build
+```
 
 ## Features
 - Visual editor with grid, snap, zoom, pan, minimap
