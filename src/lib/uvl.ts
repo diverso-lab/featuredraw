@@ -22,6 +22,8 @@ export function toUVL(
 
   const groupByParent = new Map<string, Group[]>();
   for (const g of groups) {
+    // "and" groups only hold mandatory/optional children: each child says which it is.
+    if (g.type === "and") continue;
     groupByParent.set(g.parentId, [...(groupByParent.get(g.parentId) ?? []), g]);
   }
 
@@ -73,9 +75,7 @@ export function toUVL(
           ? "or"
           : g.type === "alternative"
           ? "alternative"
-          : g.type === "cardinality"
-          ? `[${g.cardinality?.lower ?? 1}..${g.cardinality?.upper ?? g.childrenIds.length}]`
-          : "mandatory";
+          : `[${g.cardinality?.lower ?? 1}..${g.cardinality?.upper ?? g.childrenIds.length}]`;
       lines.push(`${ind(depth + 1)}${header}`);
       g.childrenIds.forEach((c) => emit(c, depth + 2));
     }
