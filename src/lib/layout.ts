@@ -4,7 +4,8 @@ import { measureTextPx } from "./textMeasure";
 const NODE_MIN_W = 150;  // matches FeatureNode's `min-w-[150px]`
 const NODE_PAD = 24;     // px each side for padding + border
 const H_GAP = 10;        // min horizontal gap between sibling subtrees
-const V_GAP = 110;       // vertical gap between levels
+const V_GAP = 110;       // from one level to the next...
+const MIN_CLEAR = 60;    // ...or more, to leave this much under its tallest box
 const ORIGIN_X = 40;
 const ORIGIN_Y = 40;
 
@@ -53,6 +54,21 @@ export function autoLayout(nodes: FMNode[], edges: FMEdge[]): FMNode[] {
     return w;
   };
 
+  // Boxes grow with their attributes (same sizes as the exporter)
+  const nodeH = (n: FMNode) => {
+    const lines = (n.data.attributes?.length ?? 0) + (n.data.cardinality ? 1 : 0);
+    return 44 + lines * 18 + (lines > 0 ? 6 : 0);
+  };
+  const tallest: number[] = [];
+  const measure = (id: string, depth: number) => {
+    const n = byId.get(id);
+    if (n) tallest[depth] = Math.max(tallest[depth] ?? 0, nodeH(n));
+    for (const k of childrenOf.get(id) ?? []) measure(k, depth + 1);
+  };
+  for (const r of roots) measure(r.id, 0);
+  const levelY = [ORIGIN_Y];
+  for (const h of tallest) levelY.push(levelY[levelY.length - 1] + Math.max(V_GAP, h + MIN_CLEAR));
+
   const out: FMNode[] = nodes.map((n) => ({ ...n, position: { ...n.position } }));
   const outById = new Map(out.map((n) => [n.id, n]));
 
@@ -61,7 +77,7 @@ export function autoLayout(nodes: FMNode[], edges: FMEdge[]): FMNode[] {
     const w = subtreeWidth(id);
     const centerX = left + w / 2;
     const node = outById.get(id);
-    if (node) node.position = { x: centerX - nodeW(id) / 2, y: ORIGIN_Y + depth * V_GAP };
+    if (node) node.position = { x: centerX - nodeW(id) / 2, y: levelY[depth] };
 
     const kids = childrenOf.get(id) ?? [];
     if (kids.length === 0) return;
