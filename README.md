@@ -47,25 +47,11 @@ docker compose up -d --build
 - `src/lib/constraintParser.ts` — visual/advanced constraint parsing
 - `src/lib/layout.ts` — tidy-tree auto-layout
 - `src/lib/exporter.ts` — SVG / PNG / JPG / PDF export
-- `src/plugin/` — the plugin for the flamapy IDE
 
-## Plugin for the flamapy IDE
-The canvas also works as a remote plugin of [flamapy-ide](https://github.com/flamapy/flamapy-ide):
-a **Draw** tab with the model of the editor. flamapy reads the model, so everything it
-accepts can be drawn. You can move the boxes, search, and export to SVG, PNG, JPG and PDF;
-the model itself is changed in the editor of the IDE.
-
-```bash
-npm install
-npm test               # also checks the reading and writing of UVL
-npm run build:plugin   # writes dist-plugin/
-npm run serve:plugin   # serves it at http://localhost:4180/featuredraw.js
-```
-
-In the IDE, open the Plugins view (puzzle icon), allow loading plugins from a URL, and load
-that address. To publish it, serve `dist-plugin/` from any static site that sends CORS
-headers. It needs an IDE whose feature tree says how the features are grouped
-(`relations`); with an older one, the tab says so.
+## In the flamapy IDE
+[flamapyide-plugin-featuredraw](https://github.com/flamapy/flamapyide-plugin-featuredraw) shows
+this canvas in the flamapy IDE. It uses the code of this repository (a git submodule), with the
+store's `readOnly`, `src/lib/storage.ts` and the exporter's `setSaveFile`.
 
 ## License
 [LGPL-3.0](LICENSE.md), like flamapy.
