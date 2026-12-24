@@ -27,7 +27,7 @@ docker compose up -d --build
 
 ## Features
 - Visual editor with grid, snap, zoom, pan, minimap
-- Feature nodes with type (Boolean / Integer / Float / String), attributes and cardinality
+- Feature nodes with type (Boolean / Integer / Real / String), attributes and cardinality
 - Edges with FODA-style **mandatory** (●) / **optional** (○) markers
 - Groups: **or**, **alternative (XOR)** and **cardinality [n..m]** rendered with a sibling arc
 - Cross-tree constraints — visual editor for `requires` / `excludes` plus an advanced mode for free-form UVL expressions (`& | ! => <=>`)
@@ -47,3 +47,11 @@ docker compose up -d --build
 - `src/lib/constraintParser.ts` — visual/advanced constraint parsing
 - `src/lib/layout.ts` — tidy-tree auto-layout
 - `src/lib/exporter.ts` — SVG / PNG / JPG / PDF export
+
+## In the flamapy IDE
+[flamapyide-plugin-featuredraw](https://github.com/flamapy/flamapyide-plugin-featuredraw) shows
+this canvas in the flamapy IDE. It uses the code of this repository (a git submodule), with the
+store's `readOnly`, `src/lib/storage.ts` and the exporter's `setSaveFile`.
+
+## License
+[LGPL-3.0](LICENSE.md), like flamapy.

@@ -1,4 +1,5 @@
 "use client";
+import { groupArc } from "@/lib/groupArc";
 import { useFM } from "@/lib/store";
 import { useStore, useViewport } from "@xyflow/react";
 import { useMemo } from "react";
@@ -43,31 +44,20 @@ export default function GroupArcs() {
         });
         if (missingChild) return null;
 
-        const angles = childTops.map((c) => Math.atan2(c.y - py, c.x - px));
-        const a1 = Math.min(...angles);
-        const a2 = Math.max(...angles);
-        if (!isFinite(a1) || !isFinite(a2) || a2 - a1 < 0.02) return null;
-
-        const r = 28; // flow-units
-        const sx = px + r * Math.cos(a1);
-        const sy = py + r * Math.sin(a1);
-        const ex = px + r * Math.cos(a2);
-        const ey = py + r * Math.sin(a2);
-        const large = a2 - a1 > Math.PI ? 1 : 0;
-        const path = `M ${sx} ${sy} A ${r} ${r} 0 ${large} 1 ${ex} ${ey}`;
-        const pie = `M ${px} ${py} L ${sx} ${sy} A ${r} ${r} 0 ${large} 1 ${ex} ${ey} Z`;
+        const arc = groupArc({ x: px, y: py }, childTops);
+        if (!arc) return null;
 
         return {
           id: g.id,
           type: g.type,
-          path,
-          pie,
+          path: arc.path,
+          pie: arc.pie,
           label:
             g.type === "cardinality" && g.cardinality
               ? `[${g.cardinality.lower}..${g.cardinality.upper}]`
               : null,
-          labelX: px,
-          labelY: py + r + 12,
+          labelX: arc.label.x,
+          labelY: arc.label.y,
         };
       })
       .filter(Boolean) as Array<{

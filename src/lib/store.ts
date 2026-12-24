@@ -1,6 +1,6 @@
 "use client";
 import { create } from "zustand";
-import { persist, createJSONStorage } from "zustand/middleware";
+import { persist } from "zustand/middleware";
 import {
   addEdge,
   applyEdgeChanges,
@@ -13,6 +13,7 @@ import {
 } from "@xyflow/react";
 import type { FeatureNodeData, Group, Constraint } from "./types";
 import { autoLayout } from "./layout";
+import { storage } from "./storage";
 
 export type FMNode = Node<FeatureNodeData, "feature">;
 export type FMEdge = Edge<{ parentRel?: "mandatory" | "optional"; inGroup?: boolean }>;
@@ -29,6 +30,10 @@ type State = {
   /** Hide the requires/excludes arrows in the canvas (keeps data intact). */
   hideConstraints: boolean;
   toggleHideConstraints: () => void;
+  /** Boxes can be moved, but the model cannot be changed (flamapy IDE plugin). */
+  readOnly: boolean;
+  /** Colour of the features to point out, by name (e.g. the result of an analysis). */
+  highlights: ReadonlyMap<string, string>;
 
   // interactive constraint wiring
   pendingConstraint: { kind: "requires" | "excludes"; fromId: string } | null;
@@ -280,6 +285,8 @@ export const useFM = create<State>()(persist((set, get) => {
     editingNodeId: null,
     hideConstraints: false,
     toggleHideConstraints: () => set({ hideConstraints: !get().hideConstraints }),
+    readOnly: false,
+    highlights: new Map(),
     pendingConstraint: null,
     past: [],
     future: [],
@@ -288,9 +295,12 @@ export const useFM = create<State>()(persist((set, get) => {
     _snapshots: {},
 
     onNodesChange: (changes) => {
-      // Take a snapshot once per drag gesture — at the moment dragging ends.
-      const endedDrag = changes.some((c: any) => c.type === "position" && c.dragging === false);
-      if (endedDrag) pushHistory();
+      // Take a snapshot once per drag gesture — at its start, while the nodes are still in
+      // the place that undo has to bring back.
+      const startedDrag =
+        changes.some((c: any) => c.type === "position" && c.dragging) &&
+        !get().nodes.some((n) => n.dragging);
+      if (startedDrag) pushHistory();
       // Remove changes should also be historized (though we usually delete via deleteNode)
       const hasRemove = changes.some((c: any) => c.type === "remove");
       if (hasRemove) pushHistory();
@@ -1097,7 +1107,7 @@ export const useFM = create<State>()(persist((set, get) => {
 }, {
   name: "featuredraw",
   version: 3,
-  storage: createJSONStorage(() => localStorage),
+  storage,
   partialize: (s) => ({
     nodes: s.nodes,
     edges: s.edges,

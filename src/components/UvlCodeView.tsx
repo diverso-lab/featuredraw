@@ -11,7 +11,7 @@ const KEYWORDS = new Set([
   "features", "constraints", "include", "imports", "as",
   "mandatory", "optional", "or", "alternative", "cardinality",
 ]);
-const TYPES = new Set(["Boolean", "Integer", "Float", "String"]);
+const TYPES = new Set(["Boolean", "Integer", "Real", "String"]);
 const FUNCS = new Set(["sum", "avg", "len"]);
 
 type Tok = { cls: string; text: string };
@@ -108,7 +108,7 @@ export default function UvlCodeView({
   // explicit list of child features that appear under THAT line. The child
   // list disambiguates two `mandatory` blocks that share the same parent.
   const lineMeta = useMemo(() => {
-    const featNameRe = /^(Boolean |Integer |Float |String )?(?:"([^"]+)"|([A-Za-z_][\w]*))/;
+    const featNameRe = /^(Boolean |Integer |Real |String )?(?:"([^"]+)"|([A-Za-z_][\w]*))/;
     const relKws = new Set<string>(["mandatory", "optional", "or", "alternative"]);
 
     const indents = lines.map((raw) => (/^(\s*)/.exec(raw)?.[1].length ?? 0));

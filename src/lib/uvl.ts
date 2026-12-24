@@ -22,6 +22,8 @@ export function toUVL(
 
   const groupByParent = new Map<string, Group[]>();
   for (const g of groups) {
+    // "and" groups only hold mandatory/optional children: each child says which it is.
+    if (g.type === "and") continue;
     groupByParent.set(g.parentId, [...(groupByParent.get(g.parentId) ?? []), g]);
   }
 
@@ -34,7 +36,9 @@ export function toUVL(
     const n = byId.get(id);
     if (!n) return;
     const d = n.data;
-    const typePrefix = d.featureType !== "Boolean" ? `${d.featureType} ` : "";
+    // Models autosaved by earlier versions can still have "Float".
+    const type = (d.featureType as string) === "Float" ? "Real" : d.featureType;
+    const typePrefix = type !== "Boolean" ? `${type} ` : "";
     const card = d.cardinality ? ` cardinality [${d.cardinality.lower}..${d.cardinality.upper}]` : "";
     const attrs =
       d.attributes.length > 0
@@ -73,9 +77,7 @@ export function toUVL(
           ? "or"
           : g.type === "alternative"
           ? "alternative"
-          : g.type === "cardinality"
-          ? `[${g.cardinality?.lower ?? 1}..${g.cardinality?.upper ?? g.childrenIds.length}]`
-          : "mandatory";
+          : `[${g.cardinality?.lower ?? 1}..${g.cardinality?.upper ?? g.childrenIds.length}]`;
       lines.push(`${ind(depth + 1)}${header}`);
       g.childrenIds.forEach((c) => emit(c, depth + 2));
     }

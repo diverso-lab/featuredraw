@@ -10,7 +10,7 @@ import {
   type Edge,
   type NodeMouseHandler,
 } from "@xyflow/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import SearchPalette from "./SearchPalette";
 import { useFM } from "@/lib/store";
 import FeatureNode from "./FeatureNode";
@@ -26,6 +26,7 @@ function Inner() {
   const { nodes, edges: rawEdges, onNodesChange, onEdgesChange, onConnect, select, deleteNode, selectEdge, deleteEdge } = useFM();
   const constraints = useFM((s) => s.constraints);
   const deleteConstraint = useFM((s) => s.deleteConstraint);
+  const readOnly = useFM((s) => s.readOnly);
   const hideConstraints = useFM((s) => s.hideConstraints);
   const selectedId = useFM((s) => s.selectedId);
   const selectedEdgeId = useFM((s) => s.selectedEdgeId);
@@ -65,11 +66,11 @@ function Inner() {
             routeTargetX: raw?.route?.targetX,
           },
           selectable: true,
-          reconnectable: true,
+          reconnectable: !readOnly,
         };
       })
       .filter(Boolean) as any[];
-  }, [nodes, constraints, selectedEdgeId, hideConstraints]);
+  }, [nodes, constraints, selectedEdgeId, hideConstraints, readOnly]);
 
   const edges = useMemo(
     () => [
@@ -132,6 +133,23 @@ function Inner() {
         return;
       }
 
+      if (mod && (e.key === "0" || e.key === "1")) {
+        if (inField) return;
+        e.preventDefault();
+        rf.fitView({ duration: 300, padding: 0.2 });
+        return;
+      }
+
+      if (mod && (e.key === "k" || e.key === "K")) {
+        if (inField) return;
+        e.preventDefault();
+        setSearchOpen(true);
+        return;
+      }
+
+      // The rest changes the model.
+      if (readOnly) return;
+
       if (mod && (e.key === "d" || e.key === "D")) {
         if (inField) return;
         if (selectedId) {
@@ -155,20 +173,6 @@ function Inner() {
         if (inField) return;
         e.preventDefault();
         pasteClipboard();
-        return;
-      }
-
-      if (mod && (e.key === "0" || e.key === "1")) {
-        if (inField) return;
-        e.preventDefault();
-        rf.fitView({ duration: 300, padding: 0.2 });
-        return;
-      }
-
-      if (mod && (e.key === "k" || e.key === "K")) {
-        if (inField) return;
-        e.preventDefault();
-        setSearchOpen(true);
         return;
       }
 
@@ -221,7 +225,7 @@ function Inner() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [nodes, selectedId, selectedEdgeId, deleteNode, deleteEdge, deleteConstraint, selectEdge, undo, redo, relayout, duplicateNode, deleteNodes, copySelection, pasteClipboard, rf, pendingConstraint, cancelConstraint]);
+  }, [nodes, selectedId, selectedEdgeId, deleteNode, deleteEdge, deleteConstraint, selectEdge, undo, redo, relayout, duplicateNode, deleteNodes, copySelection, pasteClipboard, rf, pendingConstraint, cancelConstraint, readOnly]);
 
   const nodeTypes = useMemo(() => ({ feature: FeatureNode }), []);
   const edgeTypes = useMemo(() => ({ feature: FeatureEdge, constraint: ConstraintEdge }), []);
@@ -295,8 +299,10 @@ function Inner() {
     select(n.id);
   };
 
+  // The menus only have changes to the model.
   const onNodeContextMenu: NodeMouseHandler = (e, n) => {
     e.preventDefault();
+    if (readOnly) return;
     const { ox, oy } = menuOffset();
     const f = rf.screenToFlowPosition({ x: e.clientX, y: e.clientY });
     const multi = nodes.filter((x) => x.selected).map((x) => x.id);
@@ -312,6 +318,7 @@ function Inner() {
   // node) — shows the bulk menu.
   const onSelectionContextMenu = (e: React.MouseEvent, selNodes: { id: string }[]) => {
     e.preventDefault();
+    if (readOnly) return;
     const { ox, oy } = menuOffset();
     const f = rf.screenToFlowPosition({ x: e.clientX, y: e.clientY });
     const ids = selNodes.map((n) => n.id);
@@ -321,6 +328,7 @@ function Inner() {
 
   const onPaneContextMenu = (e: React.MouseEvent | MouseEvent) => {
     e.preventDefault();
+    if (readOnly) return;
     const { ox, oy } = menuOffset();
     const cx = (e as MouseEvent).clientX;
     const cy = (e as MouseEvent).clientY;
@@ -331,6 +339,7 @@ function Inner() {
   const onEdgeContextMenu = (e: React.MouseEvent, edge: { id: string }) => {
     e.preventDefault();
     e.stopPropagation();
+    if (readOnly) return;
     const { ox, oy } = menuOffset();
     const f = rf.screenToFlowPosition({ x: e.clientX, y: e.clientY });
     selectEdge(edge.id);
@@ -371,6 +380,8 @@ function Inner() {
             requestAnimationFrame(() => setReady(true))
           );
         }}
+        nodesConnectable={!readOnly}
+        deleteKeyCode={readOnly ? null : undefined}
         fitView
         snapToGrid
         snapGrid={[20, 20]}
@@ -382,7 +393,7 @@ function Inner() {
         colorMode="light"
       >
         <Background variant={BackgroundVariant.Dots} gap={20} size={1} color="#cfd3da" />
-        <Controls />
+        <Controls showInteractive={!readOnly} />
       </ReactFlow>
       <GroupArcs />
       <EdgeMarkers />
@@ -414,10 +425,12 @@ function Inner() {
   );
 }
 
-export default function Canvas() {
+/** `children` are drawn over the canvas, and can use React Flow's hooks. */
+export default function Canvas({ children }: { children?: ReactNode }) {
   return (
     <ReactFlowProvider>
       <Inner />
+      {children}
     </ReactFlowProvider>
   );
 }

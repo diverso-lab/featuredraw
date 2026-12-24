@@ -2,12 +2,13 @@
 import { Handle, Position, type NodeProps } from "@xyflow/react";
 import { useEffect, useRef, useState } from "react";
 import { useFM } from "@/lib/store";
+import { tint } from "@/lib/tint";
 import type { FeatureNodeData } from "@/lib/types";
 
 const typeColor: Record<string, string> = {
   Boolean: "#2b6cff",
   Integer: "#22a06b",
-  Float: "#d98e00",
+  Real: "#d98e00",
   String: "#b255d9",
 };
 
@@ -15,6 +16,8 @@ export default function FeatureNode({ data, selected, id }: NodeProps) {
   const d = data as FeatureNodeData;
   const color = typeColor[d.featureType] ?? "#2b6cff";
   const updateNode = useFM((s) => s.updateNode);
+  const readOnly = useFM((s) => s.readOnly);
+  const highlight = useFM((s) => s.highlights.get(d.name));
   const hasChildren = useFM((s) => s.edges.some((e) => e.source === id));
   const isAbstract = d.abstract ?? hasChildren;
 
@@ -53,8 +56,8 @@ export default function FeatureNode({ data, selected, id }: NodeProps) {
         isPickingTarget ? "fd-node-target" : ""
       } ${isSource ? "fd-node-source" : ""}`}
       style={{
-        background: isAbstract ? "#e5e7eb" : "#ffffff",
-        borderColor: selected ? "#2b6cff" : "#111418",
+        background: highlight ? tint(highlight) : isAbstract ? "#e5e7eb" : "#ffffff",
+        borderColor: selected ? "#2b6cff" : highlight ?? "#111418",
         boxShadow: selected ? "0 0 0 2px #2b6cff33" : "0 1px 2px rgba(0,0,0,.06)",
       }}
     >
@@ -80,8 +83,8 @@ export default function FeatureNode({ data, selected, id }: NodeProps) {
         />
       ) : (
         <span
-          className="text-[15px] font-semibold text-black/90 cursor-text"
-          onDoubleClick={(e) => { e.stopPropagation(); setEditing(true); }}
+          className={`text-[15px] font-semibold text-black/90 ${readOnly ? "" : "cursor-text"}`}
+          onDoubleClick={(e) => { e.stopPropagation(); if (!readOnly) setEditing(true); }}
         >
           {d.name || id}
         </span>

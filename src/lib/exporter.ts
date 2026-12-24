@@ -1,7 +1,9 @@
 import type { FMEdge, FMNode } from "./store";
 import type { Constraint, Group } from "./types";
+import { groupArc } from "./groupArc";
 import { parseVisualConstraints } from "./constraintParser";
 import { measureTextPx } from "./textMeasure";
+import { tint } from "./tint";
 
 type Bounds = { minX: number; minY: number; maxX: number; maxY: number };
 
@@ -44,7 +46,7 @@ function computeBounds(nodes: FMNode[], includeAttrs: boolean, pad = 40, fScale 
 const typeColor: Record<string, string> = {
   Boolean: "#2b6cff",
   Integer: "#22a06b",
-  Float: "#d98e00",
+  Real: "#d98e00",
   String: "#b255d9",
 };
 
@@ -87,6 +89,8 @@ export type ExportOptions = {
   featureFontPx?: number;
   legendFontPx?: number;
   constraintFontPx?: number;
+  /** Colour of the features to point out, by name. */
+  highlights?: ReadonlyMap<string, string>;
 };
 
 // --- Legend geometry (uniform; same for all 4 positions) ---
@@ -126,6 +130,7 @@ export function buildSVG(
     featureFontPx = 15,
     legendFontPx = 12,
     constraintFontPx = 11.5,
+    highlights,
   } = opts;
 
   // Section scale factors: applied as SVG `transform="scale(...)"` wrappers
@@ -376,31 +381,20 @@ export function buildSVG(
     const pm = measureRendered(p);
     const px = p.position.x + pm.w / 2;
     const py = p.position.y + pm.h;
-    const angles = childs.map((c) => {
-      const cm = measureRendered(c);
-      const cx = c.position.x + cm.w / 2;
-      const cy = c.position.y;
-      return Math.atan2(cy - py, cx - px);
-    });
-    const a1 = Math.min(...angles);
-    const a2 = Math.max(...angles);
-    const r = 28;
-    const sx = px + r * Math.cos(a1);
-    const sy = py + r * Math.sin(a1);
-    const ex = px + r * Math.cos(a2);
-    const ey = py + r * Math.sin(a2);
-    const large = a2 - a1 > Math.PI ? 1 : 0;
-    const arc = `M ${sx} ${sy} A ${r} ${r} 0 ${large} 1 ${ex} ${ey}`;
-    const pie = `M ${px} ${py} L ${sx} ${sy} A ${r} ${r} 0 ${large} 1 ${ex} ${ey} Z`;
+    const arc = groupArc(
+      { x: px, y: py },
+      childs.map((c) => ({ x: c.position.x + measureRendered(c).w / 2, y: c.position.y })),
+    );
+    if (!arc) continue;
     if (g.type === "or" || g.type === "cardinality") {
       // White underlay so the tree edge crossing the sector stays hidden.
-      arcSvgs.push(`<path d="${pie}" fill="#ffffff" stroke="none"/>`);
-      arcSvgs.push(`<path d="${pie}" fill="#11141822" stroke="none"/>`);
+      arcSvgs.push(`<path d="${arc.pie}" fill="#ffffff" stroke="none"/>`);
+      arcSvgs.push(`<path d="${arc.pie}" fill="#11141822" stroke="none"/>`);
     }
-    arcSvgs.push(`<path d="${arc}" fill="none" stroke="#111418" stroke-width="2.5"/>`);
+    arcSvgs.push(`<path d="${arc.path}" fill="none" stroke="#111418" stroke-width="2.5"/>`);
     if (g.type === "cardinality" && g.cardinality) {
       arcSvgs.push(
-        `<text x="${px}" y="${py + r + 12}" fill="#111418" font-size="11" text-anchor="middle" font-family="system-ui, sans-serif">[${g.cardinality.lower}..${g.cardinality.upper}]</text>`
+        `<text x="${arc.label.x}" y="${arc.label.y}" fill="#111418" font-size="11" text-anchor="middle" font-family="system-ui, sans-serif">[${g.cardinality.lower}..${g.cardinality.upper}]</text>`
       );
     }
   }
@@ -415,7 +409,8 @@ export function buildSVG(
     const { w: nw, h: nh } = measureNode(n, includeAttributes);
     const color = typeColor[n.data.featureType] ?? "#2b6cff";
     const isAbstract = n.data.abstract ?? hasChildren.has(n.id);
-    const fill = isAbstract ? "#e5e7eb" : "#ffffff";
+    const highlight = highlights?.get(n.data.name);
+    const fill = highlight ? tint(highlight) : isAbstract ? "#e5e7eb" : "#ffffff";
     const attrs = includeAttributes ? n.data.attributes : [];
     const hasExtras = !!n.data.cardinality || attrs.length > 0;
 
@@ -439,7 +434,7 @@ export function buildSVG(
 
     nodeSvgs.push(`<g transform="translate(${n.position.x},${n.position.y})" data-drag="node" data-id="${n.id}" style="cursor: move">
       <g transform="scale(${fScale})">
-        <rect width="${nw}" height="${nh}" rx="14" ry="14" fill="${fill}" stroke="#111418" stroke-width="2"/>
+        <rect width="${nw}" height="${nh}" rx="14" ry="14" fill="${fill}" stroke="${highlight ?? "#111418"}" stroke-width="2"/>
         <text x="${nw / 2}" y="28" fill="#111418" font-size="15" font-weight="600" text-anchor="middle" font-family="system-ui, sans-serif">${escape(n.data.name)}</text>
         ${hasExtras ? `<line x1="10" y1="${HEAD_H}" x2="${nw - 10}" y2="${HEAD_H}" stroke="#11141822" stroke-width="1"/>` : ""}
         ${rows.join("\n")}
@@ -653,7 +648,19 @@ export function buildSVG(
 </svg>`;
 }
 
+type SaveFile = (filename: string, blob: Blob) => void | Promise<void>;
+let saveFile: SaveFile = downloadLink;
+
+/** How the exported files reach the user: a download, unless the host has its own way. */
+export function setSaveFile(save: SaveFile = downloadLink) {
+  saveFile = save;
+}
+
 function download(filename: string, blob: Blob) {
+  void saveFile(filename, blob);
+}
+
+function downloadLink(filename: string, blob: Blob) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
