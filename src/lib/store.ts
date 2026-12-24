@@ -288,9 +288,12 @@ export const useFM = create<State>()(persist((set, get) => {
     _snapshots: {},
 
     onNodesChange: (changes) => {
-      // Take a snapshot once per drag gesture — at the moment dragging ends.
-      const endedDrag = changes.some((c: any) => c.type === "position" && c.dragging === false);
-      if (endedDrag) pushHistory();
+      // Take a snapshot once per drag gesture — at its start, while the nodes are still in
+      // the place that undo has to bring back.
+      const startedDrag =
+        changes.some((c: any) => c.type === "position" && c.dragging) &&
+        !get().nodes.some((n) => n.dragging);
+      if (startedDrag) pushHistory();
       // Remove changes should also be historized (though we usually delete via deleteNode)
       const hasRemove = changes.some((c: any) => c.type === "remove");
       if (hasRemove) pushHistory();
