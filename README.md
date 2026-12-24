@@ -47,3 +47,6 @@ docker compose up -d --build
 - `src/lib/constraintParser.ts` — visual/advanced constraint parsing
 - `src/lib/layout.ts` — tidy-tree auto-layout
 - `src/lib/exporter.ts` — SVG / PNG / JPG / PDF export
+
+## License
+[LGPL-3.0](LICENSE.md), like flamapy.
