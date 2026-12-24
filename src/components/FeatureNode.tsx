@@ -2,6 +2,7 @@
 import { Handle, Position, type NodeProps } from "@xyflow/react";
 import { useEffect, useRef, useState } from "react";
 import { useFM } from "@/lib/store";
+import { tint } from "@/lib/tint";
 import type { FeatureNodeData } from "@/lib/types";
 
 const typeColor: Record<string, string> = {
@@ -16,6 +17,7 @@ export default function FeatureNode({ data, selected, id }: NodeProps) {
   const color = typeColor[d.featureType] ?? "#2b6cff";
   const updateNode = useFM((s) => s.updateNode);
   const readOnly = useFM((s) => s.readOnly);
+  const highlight = useFM((s) => s.highlights.get(d.name));
   const hasChildren = useFM((s) => s.edges.some((e) => e.source === id));
   const isAbstract = d.abstract ?? hasChildren;
 
@@ -54,8 +56,8 @@ export default function FeatureNode({ data, selected, id }: NodeProps) {
         isPickingTarget ? "fd-node-target" : ""
       } ${isSource ? "fd-node-source" : ""}`}
       style={{
-        background: isAbstract ? "#e5e7eb" : "#ffffff",
-        borderColor: selected ? "#2b6cff" : "#111418",
+        background: highlight ? tint(highlight) : isAbstract ? "#e5e7eb" : "#ffffff",
+        borderColor: selected ? "#2b6cff" : highlight ?? "#111418",
         boxShadow: selected ? "0 0 0 2px #2b6cff33" : "0 1px 2px rgba(0,0,0,.06)",
       }}
     >

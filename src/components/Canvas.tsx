@@ -10,7 +10,7 @@ import {
   type Edge,
   type NodeMouseHandler,
 } from "@xyflow/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import SearchPalette from "./SearchPalette";
 import { useFM } from "@/lib/store";
 import FeatureNode from "./FeatureNode";
@@ -425,10 +425,12 @@ function Inner() {
   );
 }
 
-export default function Canvas() {
+/** `children` are drawn over the canvas, and can use React Flow's hooks. */
+export default function Canvas({ children }: { children?: ReactNode }) {
   return (
     <ReactFlowProvider>
       <Inner />
+      {children}
     </ReactFlowProvider>
   );
 }

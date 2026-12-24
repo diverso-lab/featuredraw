@@ -4,7 +4,7 @@ import {
   buildSVG, exportJPG, exportPDF, exportPNG, exportSVG,
   type LegendPosition,
 } from "@/lib/exporter";
-import type { FMEdge, FMNode } from "@/lib/store";
+import { useFM, type FMEdge, type FMNode } from "@/lib/store";
 import type { Constraint, Group } from "@/lib/types";
 
 export type ExportOpts = {
@@ -54,6 +54,7 @@ export default function ExportPreviewModal({
   // Drag overrides are LOCAL to the modal — they only affect the exported
   // image. The canvas state is never mutated. On reopen, layout is fresh.
   const [overrides, setOverrides] = useState<Overrides>(EMPTY_OVERRIDES);
+  const highlights = useFM((s) => s.highlights);
   useEffect(() => { if (open) setOverrides(EMPTY_OVERRIDES); }, [open]);
 
   // Zoom (1 = 100%) and pan in SCREEN px. transform applied: translate then scale.
@@ -76,10 +77,11 @@ export default function ExportPreviewModal({
   const svg = useMemo(() => buildSVG(nodes, edges, groups, {
     ...opts,
     constraints,
+    highlights,
     nodePosOverride: overrides.nodePos,
     legendPosOverride: overrides.legendPos ?? undefined,
     consPosOverride: overrides.consPos ?? undefined,
-  }), [nodes, edges, groups, constraints, opts, overrides]);
+  }), [nodes, edges, groups, constraints, opts, overrides, highlights]);
 
   // Parse outer SVG width/height so we can size the inner box and compute fit.
   const svgDim = useMemo(() => {

@@ -32,6 +32,8 @@ type State = {
   toggleHideConstraints: () => void;
   /** Boxes can be moved, but the model cannot be changed (flamapy IDE plugin). */
   readOnly: boolean;
+  /** Colour of the features to point out, by name (e.g. the result of an analysis). */
+  highlights: ReadonlyMap<string, string>;
 
   // interactive constraint wiring
   pendingConstraint: { kind: "requires" | "excludes"; fromId: string } | null;
@@ -284,6 +286,7 @@ export const useFM = create<State>()(persist((set, get) => {
     hideConstraints: false,
     toggleHideConstraints: () => set({ hideConstraints: !get().hideConstraints }),
     readOnly: false,
+    highlights: new Map(),
     pendingConstraint: null,
     past: [],
     future: [],

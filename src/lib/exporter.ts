@@ -3,6 +3,7 @@ import type { Constraint, Group } from "./types";
 import { groupArc } from "./groupArc";
 import { parseVisualConstraints } from "./constraintParser";
 import { measureTextPx } from "./textMeasure";
+import { tint } from "./tint";
 
 type Bounds = { minX: number; minY: number; maxX: number; maxY: number };
 
@@ -88,6 +89,8 @@ export type ExportOptions = {
   featureFontPx?: number;
   legendFontPx?: number;
   constraintFontPx?: number;
+  /** Colour of the features to point out, by name. */
+  highlights?: ReadonlyMap<string, string>;
 };
 
 // --- Legend geometry (uniform; same for all 4 positions) ---
@@ -127,6 +130,7 @@ export function buildSVG(
     featureFontPx = 15,
     legendFontPx = 12,
     constraintFontPx = 11.5,
+    highlights,
   } = opts;
 
   // Section scale factors: applied as SVG `transform="scale(...)"` wrappers
@@ -405,7 +409,8 @@ export function buildSVG(
     const { w: nw, h: nh } = measureNode(n, includeAttributes);
     const color = typeColor[n.data.featureType] ?? "#2b6cff";
     const isAbstract = n.data.abstract ?? hasChildren.has(n.id);
-    const fill = isAbstract ? "#e5e7eb" : "#ffffff";
+    const highlight = highlights?.get(n.data.name);
+    const fill = highlight ? tint(highlight) : isAbstract ? "#e5e7eb" : "#ffffff";
     const attrs = includeAttributes ? n.data.attributes : [];
     const hasExtras = !!n.data.cardinality || attrs.length > 0;
 
@@ -429,7 +434,7 @@ export function buildSVG(
 
     nodeSvgs.push(`<g transform="translate(${n.position.x},${n.position.y})" data-drag="node" data-id="${n.id}" style="cursor: move">
       <g transform="scale(${fScale})">
-        <rect width="${nw}" height="${nh}" rx="14" ry="14" fill="${fill}" stroke="#111418" stroke-width="2"/>
+        <rect width="${nw}" height="${nh}" rx="14" ry="14" fill="${fill}" stroke="${highlight ?? "#111418"}" stroke-width="2"/>
         <text x="${nw / 2}" y="28" fill="#111418" font-size="15" font-weight="600" text-anchor="middle" font-family="system-ui, sans-serif">${escape(n.data.name)}</text>
         ${hasExtras ? `<line x1="10" y1="${HEAD_H}" x2="${nw - 10}" y2="${HEAD_H}" stroke="#11141822" stroke-width="1"/>` : ""}
         ${rows.join("\n")}
