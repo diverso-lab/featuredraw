@@ -15,6 +15,7 @@ export default function FeatureNode({ data, selected, id }: NodeProps) {
   const d = data as FeatureNodeData;
   const color = typeColor[d.featureType] ?? "#2b6cff";
   const updateNode = useFM((s) => s.updateNode);
+  const readOnly = useFM((s) => s.readOnly);
   const hasChildren = useFM((s) => s.edges.some((e) => e.source === id));
   const isAbstract = d.abstract ?? hasChildren;
 
@@ -80,8 +81,8 @@ export default function FeatureNode({ data, selected, id }: NodeProps) {
         />
       ) : (
         <span
-          className="text-[15px] font-semibold text-black/90 cursor-text"
-          onDoubleClick={(e) => { e.stopPropagation(); setEditing(true); }}
+          className={`text-[15px] font-semibold text-black/90 ${readOnly ? "" : "cursor-text"}`}
+          onDoubleClick={(e) => { e.stopPropagation(); if (!readOnly) setEditing(true); }}
         >
           {d.name || id}
         </span>

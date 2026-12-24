@@ -8,7 +8,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "build:plugin": "vite build --config vite.plugin.config.ts",
+    "serve:plugin": "vite preview --config vite.plugin.config.ts --port 4180 --strictPort"
   },
   "dependencies": {
     "@xyflow/react": "^12.3.5",

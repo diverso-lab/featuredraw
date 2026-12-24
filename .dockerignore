@@ -8,3 +8,4 @@ index.html
 out
 Dockerfile.dev
 docker-compose.dev.yml
+dist-plugin

@@ -1,6 +1,6 @@
 "use client";
 import { create } from "zustand";
-import { persist, createJSONStorage } from "zustand/middleware";
+import { persist } from "zustand/middleware";
 import {
   addEdge,
   applyEdgeChanges,
@@ -13,6 +13,7 @@ import {
 } from "@xyflow/react";
 import type { FeatureNodeData, Group, Constraint } from "./types";
 import { autoLayout } from "./layout";
+import { storage } from "./storage";
 
 export type FMNode = Node<FeatureNodeData, "feature">;
 export type FMEdge = Edge<{ parentRel?: "mandatory" | "optional"; inGroup?: boolean }>;
@@ -29,6 +30,8 @@ type State = {
   /** Hide the requires/excludes arrows in the canvas (keeps data intact). */
   hideConstraints: boolean;
   toggleHideConstraints: () => void;
+  /** Boxes can be moved, but the model cannot be changed (flamapy IDE plugin). */
+  readOnly: boolean;
 
   // interactive constraint wiring
   pendingConstraint: { kind: "requires" | "excludes"; fromId: string } | null;
@@ -280,6 +283,7 @@ export const useFM = create<State>()(persist((set, get) => {
     editingNodeId: null,
     hideConstraints: false,
     toggleHideConstraints: () => set({ hideConstraints: !get().hideConstraints }),
+    readOnly: false,
     pendingConstraint: null,
     past: [],
     future: [],
@@ -1100,7 +1104,7 @@ export const useFM = create<State>()(persist((set, get) => {
 }, {
   name: "featuredraw",
   version: 3,
-  storage: createJSONStorage(() => localStorage),
+  storage,
   partialize: (s) => ({
     nodes: s.nodes,
     edges: s.edges,

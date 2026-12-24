@@ -643,7 +643,19 @@ export function buildSVG(
 </svg>`;
 }
 
+type SaveFile = (filename: string, blob: Blob) => void | Promise<void>;
+let saveFile: SaveFile = downloadLink;
+
+/** How the exported files reach the user: a download, unless the host has its own way. */
+export function setSaveFile(save: SaveFile = downloadLink) {
+  saveFile = save;
+}
+
 function download(filename: string, blob: Blob) {
+  void saveFile(filename, blob);
+}
+
+function downloadLink(filename: string, blob: Blob) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
