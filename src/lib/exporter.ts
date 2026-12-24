@@ -1,5 +1,6 @@
 import type { FMEdge, FMNode } from "./store";
 import type { Constraint, Group } from "./types";
+import { groupArc } from "./groupArc";
 import { parseVisualConstraints } from "./constraintParser";
 import { measureTextPx } from "./textMeasure";
 
@@ -376,31 +377,20 @@ export function buildSVG(
     const pm = measureRendered(p);
     const px = p.position.x + pm.w / 2;
     const py = p.position.y + pm.h;
-    const angles = childs.map((c) => {
-      const cm = measureRendered(c);
-      const cx = c.position.x + cm.w / 2;
-      const cy = c.position.y;
-      return Math.atan2(cy - py, cx - px);
-    });
-    const a1 = Math.min(...angles);
-    const a2 = Math.max(...angles);
-    const r = 28;
-    const sx = px + r * Math.cos(a1);
-    const sy = py + r * Math.sin(a1);
-    const ex = px + r * Math.cos(a2);
-    const ey = py + r * Math.sin(a2);
-    const large = a2 - a1 > Math.PI ? 1 : 0;
-    const arc = `M ${sx} ${sy} A ${r} ${r} 0 ${large} 1 ${ex} ${ey}`;
-    const pie = `M ${px} ${py} L ${sx} ${sy} A ${r} ${r} 0 ${large} 1 ${ex} ${ey} Z`;
+    const arc = groupArc(
+      { x: px, y: py },
+      childs.map((c) => ({ x: c.position.x + measureRendered(c).w / 2, y: c.position.y })),
+    );
+    if (!arc) continue;
     if (g.type === "or" || g.type === "cardinality") {
       // White underlay so the tree edge crossing the sector stays hidden.
-      arcSvgs.push(`<path d="${pie}" fill="#ffffff" stroke="none"/>`);
-      arcSvgs.push(`<path d="${pie}" fill="#11141822" stroke="none"/>`);
+      arcSvgs.push(`<path d="${arc.pie}" fill="#ffffff" stroke="none"/>`);
+      arcSvgs.push(`<path d="${arc.pie}" fill="#11141822" stroke="none"/>`);
     }
-    arcSvgs.push(`<path d="${arc}" fill="none" stroke="#111418" stroke-width="2.5"/>`);
+    arcSvgs.push(`<path d="${arc.path}" fill="none" stroke="#111418" stroke-width="2.5"/>`);
     if (g.type === "cardinality" && g.cardinality) {
       arcSvgs.push(
-        `<text x="${px}" y="${py + r + 12}" fill="#111418" font-size="11" text-anchor="middle" font-family="system-ui, sans-serif">[${g.cardinality.lower}..${g.cardinality.upper}]</text>`
+        `<text x="${arc.label.x}" y="${arc.label.y}" fill="#111418" font-size="11" text-anchor="middle" font-family="system-ui, sans-serif">[${g.cardinality.lower}..${g.cardinality.upper}]</text>`
       );
     }
   }
