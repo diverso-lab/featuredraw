@@ -1,4 +1,4 @@
-export type FeatureType = "Boolean" | "Integer" | "Float" | "String";
+export type FeatureType = "Boolean" | "Integer" | "Real" | "String";
 
 export type Attribute = { key: string; value: string };
 

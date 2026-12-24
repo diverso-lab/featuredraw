@@ -7,7 +7,7 @@ import type { FeatureNodeData } from "@/lib/types";
 const typeColor: Record<string, string> = {
   Boolean: "#2b6cff",
   Integer: "#22a06b",
-  Float: "#d98e00",
+  Real: "#d98e00",
   String: "#b255d9",
 };
 

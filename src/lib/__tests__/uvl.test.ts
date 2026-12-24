@@ -30,4 +30,10 @@ constraints
 `;
     expect(roundTrip(uvl)).toBe(uvl);
   });
+
+  it("writes the types of UVL, and reads the Float that it wrote before", () => {
+    const uvl = "features\n  A\n    optional\n      Real B\n      Integer C\n";
+    expect(roundTrip(uvl)).toBe(uvl);
+    expect(roundTrip(uvl.replace("Real", "Float"))).toBe(uvl);
+  });
 });

@@ -19,7 +19,7 @@ type Props = {
 const typeColor: Record<FeatureType, string> = {
   Boolean: "#2b6cff",
   Integer: "#22a06b",
-  Float: "#d98e00",
+  Real: "#d98e00",
   String: "#b255d9",
 };
 
@@ -269,7 +269,7 @@ export default function ContextMenu({ x, y, flowX, flowY, nodeId, edgeId, multiI
             />
             {submenu === "multi-type" && (
               <div className="absolute left-full top-0 ml-1 min-w-[150px] py-1.5 rounded-xl bg-white/95 backdrop-blur border border-black/10 shadow-[0_10px_30px_rgba(0,0,0,0.15)]">
-                {(["Boolean", "Integer", "Float", "String"] as FeatureType[]).map((t) => (
+                {(["Boolean", "Integer", "Real", "String"] as FeatureType[]).map((t) => (
                   <MenuItem
                     key={t}
                     icon={<span className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: typeColor[t] }} />}
@@ -459,7 +459,7 @@ export default function ContextMenu({ x, y, flowX, flowY, nodeId, edgeId, multiI
             />
             {submenu === "type" && (
               <div className="absolute left-full top-0 ml-1 min-w-[150px] py-1.5 rounded-xl bg-white/95 backdrop-blur border border-black/10 shadow-[0_10px_30px_rgba(0,0,0,0.15)]">
-                {(["Boolean", "Integer", "Float", "String"] as FeatureType[]).map((t) => (
+                {(["Boolean", "Integer", "Real", "String"] as FeatureType[]).map((t) => (
                   <MenuItem
                     key={t}
                     icon={<span className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: typeColor[t] }} />}

@@ -475,7 +475,7 @@ export default function Sidebar() {
                   options={[
                     { value: "Boolean", label: "Bool" },
                     { value: "Integer", label: "Int" },
-                    { value: "Float", label: "Float" },
+                    { value: "Real", label: "Real" },
                     { value: "String", label: "Str" },
                   ]}
                 />

@@ -8,7 +8,7 @@ import type { Attribute, Constraint, FeatureType, Group } from "./types";
  *   - indentation-based feature tree (4 spaces or tabs; auto-detected per block)
  *   - root feature (single, outside any group keyword)
  *   - group keywords: mandatory | optional | or | alternative | [n..m]
- *   - feature types prefix: Boolean | Integer | Float | String
+ *   - feature types prefix: Boolean | Integer | Real | String
  *   - feature cardinality:  <Name> cardinality [n..m]
  *   - attributes: {Key Value, "Key 2" 'str', Flag true}
  *   - constraints block (each line is one constraint expression, kept verbatim)
@@ -171,9 +171,10 @@ function parseLine(line: string, warnings: string[]): ParsedLine {
   // feature line
   let i = 0;
   let featureType: FeatureType = "Boolean";
-  const typeMatch = /^(Boolean|Integer|Float|String)\s+/.exec(body);
+  // "Float" is what earlier versions of this app wrote for Real.
+  const typeMatch = /^(Boolean|Integer|Real|Float|String)\s+/.exec(body);
   if (typeMatch) {
-    featureType = typeMatch[1] as FeatureType;
+    featureType = typeMatch[1] === "Float" ? "Real" : (typeMatch[1] as FeatureType);
     i = typeMatch[0].length;
   }
   const id = parseIdent(body, i);

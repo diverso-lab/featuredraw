@@ -36,7 +36,9 @@ export function toUVL(
     const n = byId.get(id);
     if (!n) return;
     const d = n.data;
-    const typePrefix = d.featureType !== "Boolean" ? `${d.featureType} ` : "";
+    // Models autosaved by earlier versions can still have "Float".
+    const type = (d.featureType as string) === "Float" ? "Real" : d.featureType;
+    const typePrefix = type !== "Boolean" ? `${type} ` : "";
     const card = d.cardinality ? ` cardinality [${d.cardinality.lower}..${d.cardinality.upper}]` : "";
     const attrs =
       d.attributes.length > 0
